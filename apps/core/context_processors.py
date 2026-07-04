@@ -25,6 +25,18 @@ def site_context(request):
             footer_cats = list(JobCategory.objects.all()[:6])
             cache.set('footer_categories', footer_cats, 3600)
 
+        # Cache promoted job for 5 minutes
+        promoted_job = cache.get('promoted_job')
+        if promoted_job is None:
+            # We use an explicit None check since the result might be legitimately empty (no promoted jobs)
+            from apps.jobs.models import Job
+            promoted_job = Job.objects.filter(is_featured=True, is_active=True).order_by('-posted_at').first()
+            # If it's None, cache a string 'empty' to avoid re-querying, but return None to the template
+            cache.set('promoted_job', promoted_job if promoted_job else 'empty', 300)
+            
+        # Clean up the 'empty' cache flag before passing to context
+        final_promoted_job = None if promoted_job == 'empty' else promoted_job
+
         return {
             'site_name':            settings_obj.site_name,
             'site_tagline':         settings_obj.site_tagline,
@@ -43,6 +55,7 @@ def site_context(request):
                 'instagram': settings_obj.instagram_url,
             },
             'footer_categories': footer_cats,
+            'promoted_job': final_promoted_job,
         }
     except Exception as e:
         logger.error(f"Database unavailable in site_context: {e}")
@@ -65,4 +78,5 @@ def site_context(request):
                 'instagram': '',
             },
             'footer_categories': [],
+            'promoted_job': None,
         }
