@@ -74,6 +74,28 @@
         /* Adjust spacing when ticker is present */
         body.has-ticker { padding-top: 120px; }
         body.has-ticker .navbar { top: 40px; }
+        
+        /* Popup Styles to prevent Alpine override */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .popup-content {
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            text-align: center;
+        }
     </style>
     
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -453,7 +475,8 @@
             }
          }"
          x-show="showPopup"
-         style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.5); display: flex; align-items:center; justify-content:center; padding: 20px;"
+         class="popup-overlay"
+         style="display:none;"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -461,8 +484,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
          
-         <div @click.outside="closePopup()" 
-              style="background:#fff; border-radius:12px; padding:40px; max-width:500px; width:100%; position:relative; box-shadow:0 20px 40px rgba(0,0,0,0.2); text-align:center;">
+         <div @click.outside="closePopup()" class="popup-content">
              <button @click="closePopup()" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:24px; cursor:pointer; color:#999; line-height: 1;">&times;</button>
              
              <div style="font-size: 40px; margin-bottom: 10px;">🎁</div>
@@ -485,7 +507,8 @@
     {% if messages %}
     <div x-data="{ showMessage: true }"
          x-show="showMessage"
-         style="display:none; position:fixed; inset:0; z-index:100000; background:rgba(0,0,0,0.5); display: flex; align-items:center; justify-content:center; padding: 20px;"
+         class="popup-overlay"
+         style="display:none; z-index:100000;"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
@@ -493,8 +516,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
          
-         <div @click.outside="showMessage = false" 
-              style="background:#fff; border-radius:12px; padding:40px; max-width:450px; width:100%; position:relative; box-shadow:0 20px 40px rgba(0,0,0,0.2); text-align:center;">
+         <div @click.outside="showMessage = false" class="popup-content" style="max-width:450px;">
              <button @click="showMessage = false" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:24px; cursor:pointer; color:#999; line-height: 1;">&times;</button>
              
              {% for message in messages %}
@@ -518,7 +540,7 @@
      </div>
     {% endif %}
     
-    {% if promoted_job %}
+    {% if promoted_job and request.path != promoted_job.get_absolute_url %}
     {# Promoted Job Popup Modal #}
     <div x-data="{
             showJobPopup: false,
@@ -539,7 +561,8 @@
             }
          }"
          x-show="showJobPopup"
-         style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.6); display: flex; align-items:center; justify-content:center; padding: 20px;"
+         class="popup-overlay"
+         style="display:none;"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0 translate-y-4"
          x-transition:enter-end="opacity-100 translate-y-0"
@@ -547,8 +570,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
          
-         <div @click.outside="closeJobPopup()" 
-              style="background:#fff; border-radius:12px; padding:40px; max-width:500px; width:100%; position:relative; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); text-align:center;">
+         <div @click.outside="closeJobPopup()" class="popup-content">
              <button @click="closeJobPopup()" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:28px; cursor:pointer; color:#999; line-height: 1;">&times;</button>
              
              <div style="font-size: 12px; font-weight: 700; color: #22c55e; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 15px;">
