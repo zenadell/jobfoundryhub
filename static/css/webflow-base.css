@@ -5465,9 +5465,19 @@ li {
   flex-flow: column;
   justify-content: center;
   align-items: center;
-  padding: 1rem;
+  padding: 1.5rem;
   display: flex;
   box-shadow: 0 2px 30px rgba(19, 31, 24, .1);
+  min-width: 130px;
+  min-height: 130px;
+}
+
+.company-logo-wrapper img {
+  width: 100%;
+  height: 100%;
+  max-width: 160px;
+  max-height: 80px;
+  object-fit: contain;
 }
 
 .lisitng-jobs-grid {
