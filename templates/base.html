@@ -484,7 +484,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
          
-         <div @click.outside="closePopup()" class="popup-content">
+         <div class="popup-content">
              <button @click="closePopup()" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:24px; cursor:pointer; color:#999; line-height: 1;">&times;</button>
              
              <div style="font-size: 40px; margin-bottom: 10px;">🎁</div>
@@ -516,7 +516,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
          
-         <div @click.outside="showMessage = false" class="popup-content" style="max-width:450px;">
+         <div class="popup-content" style="max-width:450px;">
              <button @click="showMessage = false" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:24px; cursor:pointer; color:#999; line-height: 1;">&times;</button>
              
              {% for message in messages %}
@@ -570,7 +570,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0">
          
-         <div @click.outside="closeJobPopup()" class="popup-content">
+         <div class="popup-content">
              <button @click="closeJobPopup()" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:28px; cursor:pointer; color:#999; line-height: 1;">&times;</button>
              
              <div style="font-size: 12px; font-weight: 700; color: #22c55e; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 15px;">
