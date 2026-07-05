@@ -72,8 +72,8 @@
                     {% for job in saved_jobs %}
                     <a href="{% url 'jobs:job_detail' slug=job.slug %}" class="job-card-wrapper w-inline-block">
                         <div class="display-horizontal-left gap-1rem">
-                            {% if job.company.logo %}
-                                <img src="{{ job.company.logo.url }}" loading="lazy" alt="{{ job.company.name }}" class="icon-1x1-medium" />
+                            {% if job.has_logo %}
+                                <img src="{{ job.get_logo_url }}" loading="lazy" alt="{{ job.company.name }}" class="icon-1x1-medium" />
                             {% endif %}
                             <div>
                                 <div class="heading-5">{{ job.title }}</div>

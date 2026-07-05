@@ -135,7 +135,7 @@ class JobAdmin(admin.ModelAdmin):
     fieldsets = (
         ('Job Details', {
             'fields': (
-                'title', 'slug', 'company', 'category',
+                'title', 'slug', 'company', 'custom_logo', 'category',
                 'description', 'requirements'
             )
         }),

@@ -107,6 +107,11 @@ class Job(models.Model):
     salary_period = models.CharField(choices=SALARY_PERIOD_CHOICES, max_length=20, blank=True)  # annual/monthly/hourly
     
     # Meta
+    custom_logo = models.ImageField(
+        upload_to='job_logos/', 
+        blank=True, null=True, 
+        help_text="Upload a specific logo for this job (this overrides the default Company logo)"
+    )
     use_internal_apply = models.BooleanField(
         default=False,
         help_text="Check to handle applications natively on our Submit Resume page instead of an external link."
@@ -124,6 +129,23 @@ class Job(models.Model):
             from django.utils.text import slugify
             self.slug = slugify(self.title)
         super().save(*args, **kwargs)
+
+    def clean(self):
+        if self.is_remote and self.location:
+            # We can allow both if it's hybrid
+            pass
+
+    @property
+    def has_logo(self):
+        return bool(self.custom_logo) or (self.company and bool(self.company.logo))
+
+    @property
+    def get_logo_url(self):
+        if self.custom_logo:
+            return self.custom_logo.url
+        elif self.company and self.company.logo:
+            return self.company.logo.url
+        return None
 
     def __str__(self):
         return self.title
