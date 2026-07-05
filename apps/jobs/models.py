@@ -107,7 +107,11 @@ class Job(models.Model):
     salary_period = models.CharField(choices=SALARY_PERIOD_CHOICES, max_length=20, blank=True)  # annual/monthly/hourly
     
     # Meta
-    apply_url = models.URLField()
+    use_internal_apply = models.BooleanField(
+        default=False,
+        help_text="Check to handle applications natively on our Submit Resume page instead of an external link."
+    )
+    apply_url = models.URLField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
     views_count = models.PositiveIntegerField(default=0)

@@ -121,9 +121,9 @@ class JobCategoryAdmin(admin.ModelAdmin):
 @admin.register(Job)
 class JobAdmin(admin.ModelAdmin):
     list_display  = ('title', 'company_link', 'category', 'job_type',
-                     'location_or_remote', 'status_badge', 'is_featured', 'view_on_site_link', 'posted_at')
+                     'location_or_remote', 'status_badge', 'is_featured', 'use_internal_apply', 'view_on_site_link', 'posted_at')
     list_display_links = ('title',)
-    list_editable = ('is_featured',)
+    list_editable = ('is_featured', 'use_internal_apply')
     list_filter   = ('is_active', 'is_featured', 'job_type',
                      'experience_level', 'is_remote', 'category')
     search_fields = ('title', 'company__name', 'description', 'location')
@@ -151,7 +151,7 @@ class JobAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
         ('Application', {
-            'fields': ('apply_url',)
+            'fields': ('use_internal_apply', 'apply_url')
         }),
         ('Status & Visibility', {
             'fields': ('is_active', 'is_featured', 'expires_at'),

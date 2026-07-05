@@ -46,6 +46,14 @@
                                     <input class="form-input w-input" maxlength="256" name="phone"
                                         placeholder="(123) 456 78 90" type="tel" id="Phone-Number" />
                                 </div>
+                                <div id="w-node-position-field" style="grid-column: span 1;">
+                                    <label for="Position" class="field-label">
+                                        Position Applying For
+                                    </label>
+                                    <input class="form-input w-input" maxlength="256" name="position"
+                                        placeholder="e.g. Software Engineer" type="text" id="Position" required
+                                        {% if request.GET.position %}value="{{ request.GET.position }}" readonly style="background-color: #f9f9f9; color: #555;"{% endif %} />
+                                </div>
                                 <div>
                                     <label for="Job-Category" class="field-label">
                                         Job Category
