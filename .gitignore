@@ -10,9 +10,16 @@ __pycache__/
 .env.*
 !.env.example
 
-# Database — never commit SQLite
+# Database — never commit SQLite (any extension, plus WAL sidecars)
 db.sqlite3
 *.sqlite3
+*.db
+*.db-shm
+*.db-wal
+*.db-info
+
+# Data dumps — may contain real user data (résumés, subscribers)
+datadump.json
 
 # Media files — served from Cloudinary in production
 media/

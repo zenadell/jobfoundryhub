@@ -12,5 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Webhook
+        env:
+          NEWSLETTER_TRIGGER_TOKEN: ${{ secrets.NEWSLETTER_TRIGGER_TOKEN }}
         run: |
-          curl -sSL --connect-timeout 60 --max-time 120 "https://www.jobfoundryhub.com/newsletter/trigger-daily-automation/jfh_secure_trigger_991823/"
+          if [ -z "$NEWSLETTER_TRIGGER_TOKEN" ]; then
+            echo "::error::NEWSLETTER_TRIGGER_TOKEN repository secret is not set."
+            exit 1
+          fi
+          curl -sSL --connect-timeout 60 --max-time 120 \
+            "https://www.jobfoundryhub.com/newsletter/trigger-daily-automation/$NEWSLETTER_TRIGGER_TOKEN/"

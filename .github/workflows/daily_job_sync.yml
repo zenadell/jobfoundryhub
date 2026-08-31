@@ -15,5 +15,13 @@ jobs:
         # Kicks off cleanup + Adzuna/Gemini sync + dedupe in a background
         # thread on Render. The endpoint returns immediately, so a short
         # timeout is fine — the sync itself keeps running server-side.
+        env:
+          CRON_SECRET_TOKEN: ${{ secrets.CRON_SECRET_TOKEN }}
         run: |
-          curl -sSL --connect-timeout 60 --max-time 120 "https://www.jobfoundryhub.com/api/cron/trigger/?token=jobfoundry2026-secret-sync"
+          if [ -z "$CRON_SECRET_TOKEN" ]; then
+            echo "::error::CRON_SECRET_TOKEN repository secret is not set."
+            exit 1
+          fi
+          curl -sSL --connect-timeout 60 --max-time 120 \
+            --get "https://www.jobfoundryhub.com/api/cron/trigger/" \
+            --data-urlencode "token=$CRON_SECRET_TOKEN"
