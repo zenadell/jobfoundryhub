@@ -16,7 +16,7 @@ from collections import deque
 from datetime import timedelta
 from urllib.parse import urlparse
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -25,8 +25,8 @@ from apps.jobs.utils import normalize_title
 from apps.jobs.indexing import notify_google
 
 # ── Adzuna credentials ──────────────────────────────────────────
-ADZUNA_APP_ID = os.environ.get('ADZUNA_APP_ID', 'ce95f522')
-ADZUNA_API_KEY = os.environ.get('ADZUNA_API_KEY', '59b8ac4579f4f1e5344cbb158b78c0c6')
+ADZUNA_APP_ID = os.environ.get('ADZUNA_APP_ID', '')
+ADZUNA_API_KEY = os.environ.get('ADZUNA_API_KEY', '')
 # Only fetch postings from the last N days (keeps the feed fresh).
 ADZUNA_MAX_DAYS_OLD = int(os.environ.get('ADZUNA_MAX_DAYS_OLD', '3'))
 
@@ -339,6 +339,13 @@ class Command(BaseCommand):
             ))
 
     def handle(self, *args, **options):
+        if not ADZUNA_APP_ID or not ADZUNA_API_KEY:
+            raise CommandError(
+                "ADZUNA_APP_ID and ADZUNA_API_KEY must be set in the environment. "
+                "Get credentials at https://developer.adzuna.com/ and add them to "
+                "your .env file locally, or to the Render dashboard in production."
+            )
+
         self.stdout.write("Starting Adzuna sync...")
 
         self._load_ai_config()

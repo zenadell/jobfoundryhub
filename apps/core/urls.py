@@ -35,6 +35,5 @@ urlpatterns = [
     path('admin/data-vault/', views.data_vault, name='data_vault'),
     path('admin/data-vault/export/', views.data_vault_export, name='data_vault_export'),
     path('admin/data-vault/import/', views.data_vault_import, name='data_vault_import'),
-    path('test-email-debug/', views.test_email_debug, name='test_email_debug'),
     path('api/cron/trigger/', views.cron_trigger, name='cron_trigger'),
 ]

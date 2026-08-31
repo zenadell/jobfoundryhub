@@ -18,7 +18,6 @@ from django.conf import settings
 from apps.jobs.models import Job, JobCategory, Company
 from apps.blog.models import Post
 from .models import ContactMessage
-import requests as http_requests
 
 User = get_user_model()
 
@@ -194,58 +193,6 @@ def health_check(request):
         return JsonResponse({'status': 'error', 'detail': str(e)}, status=500)
 
 
-def test_email_debug(request):
-    """Temporary diagnostic — hit /test-email-debug/ to see the raw Resend API response."""
-    api_key = getattr(settings, 'RESEND_API_KEY', '')
-    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'support@jobfoundryhub.com')
-    support_email = getattr(settings, 'SUPPORT_EMAIL', 'support@jobfoundryhub.com')
-
-    if not api_key:
-        return JsonResponse({
-            'error': 'RESEND_API_KEY is empty or not set',
-            'from_email': from_email,
-            'support_email': support_email,
-        })
-
-    # Try sending a simple test email
-    payload = {
-        "from": f"Job Foundry Hub <{from_email}>",
-        "to": ["jobfoundryhub@gmail.com"],
-        "subject": "Resend Debug Test",
-        "html": "<h1>Debug Test</h1><p>If you see this, Resend is working.</p>",
-    }
-
-    try:
-        resp = http_requests.post(
-            "https://api.resend.com/emails",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json=payload,
-            timeout=10,
-        )
-        return JsonResponse({
-            'resend_status_code': resp.status_code,
-            'resend_response': resp.json() if resp.headers.get('content-type', '').startswith('application/json') else resp.text,
-            'payload_sent': {
-                'from': payload['from'],
-                'to': payload['to'],
-                'subject': payload['subject'],
-            },
-            'settings': {
-                'RESEND_API_KEY': f"{api_key[:8]}...{api_key[-4:]}",
-                'DEFAULT_FROM_EMAIL': from_email,
-                'SUPPORT_EMAIL': support_email,
-            }
-        })
-    except Exception as e:
-        return JsonResponse({
-            'error': str(e),
-            'type': type(e).__name__,
-        }, status=500)
-
-
 @staff_member_required
 def data_vault(request):
     """Render the Data Vault backup dashboard in the admin styling context."""
@@ -341,10 +288,13 @@ def cron_trigger(request):
     Requires ?token= match with CRON_SECRET_TOKEN env variable.
     """
     from django.http import JsonResponse
-    token = request.GET.get('token')
-    secret_token = os.environ.get('CRON_SECRET_TOKEN', 'jobfoundry-fallback-token-123')
-    
-    if token != secret_token:
+    from django.utils.crypto import constant_time_compare
+
+    token = request.GET.get('token') or ''
+    secret_token = os.environ.get('CRON_SECRET_TOKEN', '')
+
+    # No fallback default: if the token is not configured, the endpoint stays closed.
+    if not secret_token or not constant_time_compare(token, secret_token):
         return JsonResponse({'status': 'error', 'message': 'Invalid or missing token'}, status=403)
         
     # Start the tasks in a background thread so the HTTP response returns immediately

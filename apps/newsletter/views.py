@@ -73,12 +73,17 @@ def subscribe(request):
 from django.http import JsonResponse
 from django.core.management import call_command
 from django.views.decorators.csrf import csrf_exempt
+from django.utils.crypto import constant_time_compare
+import os
 import threading
 
 @csrf_exempt
 def trigger_daily_newsletter(request, secret_token):
-    # Extremely simple security: hardcoded token that matches the GitHub Action
-    if secret_token != "jfh_secure_trigger_991823":
+    """Webhook that fires the daily newsletter. The token comes from the
+    NEWSLETTER_TRIGGER_TOKEN env var — if it is unset the endpoint stays
+    closed rather than falling back to a shared default."""
+    expected = os.environ.get('NEWSLETTER_TRIGGER_TOKEN', '')
+    if not expected or not constant_time_compare(secret_token, expected):
         return JsonResponse({"error": "Unauthorized"}, status=403)
         
     def run_command():

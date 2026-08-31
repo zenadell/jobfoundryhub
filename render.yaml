@@ -29,9 +29,9 @@ services:
       - key: CLOUDINARY_API_SECRET
         sync: false
       - key: ADZUNA_APP_ID
-        value: ce95f522
+        sync: false
       - key: ADZUNA_API_KEY
-        value: 59b8ac4579f4f1e5344cbb158b78c0c6
+        sync: false
       - key: GEMINI_MODEL
         value: gemini-3.1-flash-lite
       # Comma- or newline-separated Gemini key(s). Set the value in the
@@ -50,4 +50,10 @@ services:
       - key: SUPPORT_EMAIL
         value: support@jobfoundryhub.com
       - key: RESEND_API_KEY
+        sync: false
+      # Webhook tokens for the two GitHub Actions cron jobs. Set the values
+      # in the Render dashboard and mirror them as repository secrets.
+      - key: CRON_SECRET_TOKEN
+        sync: false
+      - key: NEWSLETTER_TRIGGER_TOKEN
         sync: false

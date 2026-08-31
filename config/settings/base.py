@@ -124,7 +124,6 @@ CACHES = {
 }
 
 AUTHENTICATION_BACKENDS = [
-    'apps.accounts.backends.BypassAuthBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
 
